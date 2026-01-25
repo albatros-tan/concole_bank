@@ -95,6 +95,21 @@ select
 	end as activity
 from data
 
+--8
+SELECT 
+    l.loan_id,
+    l.client_id,
+    l.principal,
+    SUM(lp.amount) AS total_paid,
+    ROUND(SUM(lp.amount) / l.principal * 100, 2) AS percentage
+FROM loans l
+LEFT JOIN loan_payments lp 
+    ON lp.loan_id = l.loan_id 
+    AND lp.status = 'success'
+GROUP BY l.loan_id, l.client_id, l.principal
+HAVING SUM(lp.amount) < l.principal * 0.5
+ORDER BY l.loan_id;
+
 --9
 select c2.full_name, a.account_id, c.expires_at  from cards c 
 left join accounts a on a.account_id=c.account_id 
